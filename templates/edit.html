@@ -1,0 +1,465 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Contact — Workspace</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}">
+
+    <!-- Plus Jakarta Sans & JetBrains Mono (Matching Directory Page) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-canvas: #fafafa;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f4f4f5;
+            --border-hairline: #e4e4e7;
+            --border-hover: #d4d4d8;
+            --text-main: #09090b;
+            --text-muted: #71717a;
+            --text-faint: #a1a1aa;
+            --accent: #18181b;
+            --accent-hover: #27272a;
+            --accent-indigo: #4f46e5;
+            --accent-indigo-bg: #eef2ff;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-canvas);
+            background-image: radial-gradient(#e4e4e7 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .editor-shell {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 5rem;
+        }
+
+        /* Back Navigation */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-bottom: 1.5rem;
+            transition: color 0.15s ease;
+        }
+
+        .back-link:hover {
+            color: var(--text-main);
+        }
+
+        /* Header */
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-indigo);
+            background: var(--accent-indigo-bg);
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+            margin-bottom: 0.75rem;
+        }
+
+        .eyebrow-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--accent-indigo);
+        }
+
+        .hero-title {
+            font-size: clamp(1.65rem, 3vw, 2.1rem);
+            font-weight: 700;
+            letter-spacing: -0.035em;
+            color: var(--text-main);
+            margin: 0 0 0.5rem 0;
+            line-height: 1.15;
+        }
+
+        .hero-description {
+            color: var(--text-muted);
+            font-size: 0.925rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* Form Card */
+        .form-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 12px 32px -8px rgba(9, 9, 11, 0.05);
+            overflow: hidden;
+        }
+
+        .form-card-header {
+            padding: 1.1rem 1.75rem;
+            background: #fcfcfd;
+            border-bottom: 1px solid var(--border-hairline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-card-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .record-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+            padding: 0.15rem 0.55rem;
+            border-radius: 6px;
+        }
+
+        .form-card-body {
+            padding: 1.75rem;
+        }
+
+        /* Form Inputs */
+        .field-label {
+            display: block;
+            font-size: 0.825rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.45rem;
+        }
+
+        .field-label .required-mark {
+            color: #dc2626;
+            margin-left: 2px;
+        }
+
+        .modern-input {
+            width: 100%;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            background-color: var(--bg-subtle);
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            padding: 0.65rem 0.9rem;
+            transition: all 0.18s ease;
+        }
+
+        .modern-input::placeholder {
+            color: var(--text-faint);
+        }
+
+        .modern-input:hover {
+            background-color: #efeff1;
+        }
+
+        .modern-input:focus {
+            outline: none;
+            background-color: var(--bg-surface);
+            border-color: var(--text-main);
+            box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+        }
+
+        textarea.modern-input {
+            resize: vertical;
+            min-height: 150px;
+            line-height: 1.6;
+        }
+
+        /* Status Messages (Hidden until triggered, preserving existing class hooks) */
+        .status-stack {
+            margin-top: 1.25rem;
+        }
+
+        .loading,
+        .error-message,
+        .sent-message {
+            display: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.5rem;
+        }
+
+        .loading.d-block {
+            background: var(--bg-subtle);
+            color: var(--text-main);
+            border: 1px solid var(--border-hairline);
+        }
+
+        .error-message.d-block {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .sent-message.d-block {
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+
+        /* Card Footer & Buttons */
+        .form-card-footer {
+            padding: 1.15rem 1.75rem;
+            background: #fcfcfd;
+            border-top: 1px solid var(--border-hairline);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .btn-cancel {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 40px;
+            padding: 0 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn-cancel:hover {
+            color: var(--text-main);
+            background: var(--bg-subtle);
+            border-color: var(--border-hover);
+        }
+
+        .btn-primary-dark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            height: 40px;
+            padding: 0 1.35rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-primary-dark:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(9, 9, 11, 0.15);
+        }
+
+        .btn-primary-dark:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary-dark:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media (max-width: 576px) {
+            .editor-shell {
+                padding: 1.75rem 1rem 3rem;
+            }
+            .form-card-body,
+            .form-card-header,
+            .form-card-footer {
+                padding-left: 1.25rem;
+                padding-right: 1.25rem;
+            }
+            .form-card-footer {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="editor-shell">
+    <!-- Navigation Back -->
+    <a href="javascript:history.back()" class="back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        Back to Contacts
+    </a>
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            Record Editor
+        </div>
+        <h1 class="hero-title">Edit Information</h1>
+        <p class="hero-description">
+            Lorem ipsum dolor sit amet consectetur adipisicing elit. Sint provident, minima ut esse ipsa nihil ducimus laboriosam! Id iure qui commodi reiciendis, quas ratione tempora quasi nam maiores facere culpa.
+            Blanditiis, veritatis minima neque nulla earum, numquam quo autem molestiae dicta magnam cum veniam hic quaerat error quam eius repudiandae ipsa id quis! Fugiat quo exercitationem non minima veniam earum.
+        </p>
+    </header>
+
+    <!-- Main Form Card -->
+    <main class="form-card">
+        <div class="form-card-header">
+            <h2 class="form-card-title">Contact Details</h2>
+            <span class="record-tag">POST / Form</span>
+        </div>
+
+        <form method="post" id="editContactForm">
+            {% csrf_token %}
+
+            <div class="form-card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label for="name-field" class="field-label">
+                            Your Name <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="name"
+                               id="name-field"
+                               class="modern-input"
+                               placeholder="Jane Doe"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="email-field" class="field-label">
+                            Your Email <span class="required-mark">*</span>
+                        </label>
+                        <input type="email"
+                               name="email"
+                               id="email-field"
+                               class="modern-input"
+                               placeholder="jane@company.com"
+                               required>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label for="subject-field" class="field-label">
+                            Subject <span class="required-mark">*</span>
+                        </label>
+                        <input type="text"
+                               name="subject"
+                               id="subject-field"
+                               class="modern-input"
+                               placeholder="Inquiry subject"
+                               required>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label for="message-field" class="field-label">
+                                Message <span class="required-mark">*</span>
+                            </label>
+                            <span class="small text-muted mb-1" id="charCounter" style="font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;">0 chars</span>
+                        </div>
+                        <textarea name="message"
+                                  rows="7"
+                                  id="message-field"
+                                  class="modern-input"
+                                  placeholder="Write your message details here..."
+                                  required></textarea>
+                    </div>
+                </div>
+
+                <!-- Preserved Feedback Containers (Hidden cleanly until active) -->
+                <div class="status-stack">
+                    <div class="loading" id="loadingIndicator">Updating contact information...</div>
+                    <div class="error-message"></div>
+                    <div class="sent-message">Your message has been sent. Thank you!</div>
+                </div>
+            </div>
+
+            <div class="form-card-footer">
+                <a href="javascript:history.back()" class="btn-cancel">Cancel</a>
+
+                <button type="submit" class="btn-primary-dark" id="submitBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span id="submitBtnText">Update</span>
+                </button>
+            </div>
+        </form>
+    </main>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="{% static 'assets/vendor/bootstrap/js/bootstrap.min.js' %}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const messageField = document.getElementById('message-field');
+        const charCounter = document.getElementById('charCounter');
+        const form = document.getElementById('editContactForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const submitBtnText = document.getElementById('submitBtnText');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+
+        // Live character count
+        if (messageField && charCounter) {
+            const updateCount = () => {
+                charCounter.textContent = `${messageField.value.length} chars`;
+            };
+            messageField.addEventListener('input', updateCount);
+            updateCount();
+        }
+
+        // Prevent double-submission & show clean loading state on submit
+        if (form && submitBtn) {
+            form.addEventListener('submit', function () {
+                submitBtn.disabled = true;
+                if (submitBtnText) submitBtnText.textContent = 'Updating...';
+                if (loadingIndicator) loadingIndicator.classList.add('d-block');
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

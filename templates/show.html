@@ -1,0 +1,601 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contacts — Workspace</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}">
+
+    <!-- Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-canvas: #fafafa;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f4f4f5;
+            --border-hairline: #e4e4e7;
+            --border-hover: #d4d4d8;
+            --text-main: #09090b;
+            --text-muted: #71717a;
+            --text-faint: #a1a1aa;
+            --accent: #18181b;
+            --accent-indigo: #4f46e5;
+            --accent-indigo-bg: #eef2ff;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-canvas);
+            background-image: radial-gradient(#e4e4e7 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .app-shell {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 5rem;
+        }
+
+        /* Top Header */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-indigo);
+            background: var(--accent-indigo-bg);
+            padding: 0.3rem 0.7rem;
+            border-radius: 999px;
+            margin-bottom: 0.75rem;
+        }
+
+        .eyebrow-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--accent-indigo);
+        }
+
+        .hero-title {
+            font-size: clamp(1.75rem, 3vw, 2.25rem);
+            font-weight: 700;
+            letter-spacing: -0.035em;
+            color: var(--text-main);
+            margin: 0 0 0.5rem 0;
+            line-height: 1.15;
+        }
+
+        .hero-description {
+            color: var(--text-muted);
+            font-size: 0.925rem;
+            line-height: 1.6;
+            max-width: 62ch;
+            margin: 0;
+        }
+
+        /* Metric Pill */
+        .stat-pill {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-md);
+            padding: 0.65rem 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .stat-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Command Bar */
+        .command-bar {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            padding: 1rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1 1 300px;
+            max-width: 400px;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-faint);
+            pointer-events: none;
+        }
+
+        .search-field {
+            width: 100%;
+            height: 38px;
+            padding: 0 2.5rem 0 2.4rem;
+            font-size: 0.875rem;
+            color: var(--text-main);
+            background: var(--bg-subtle);
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            transition: all 0.18s ease;
+        }
+
+        .search-field:focus {
+            outline: none;
+            background: var(--bg-surface);
+            border-color: var(--text-main);
+            box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+        }
+
+        .kbd-hint {
+            position: absolute;
+            right: 0.65rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-faint);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        /* Main Surface */
+        .surface-panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-top: none;
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+            box-shadow: 0 12px 32px -8px rgba(9, 9, 11, 0.05);
+            overflow: hidden;
+        }
+
+        .modern-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0;
+        }
+
+        .modern-table thead th {
+            background: #fcfcfd;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            padding: 0.85rem 1.25rem;
+            border-bottom: 1px solid var(--border-hairline);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .modern-table tbody tr {
+            border-bottom: 1px solid var(--border-hairline);
+            transition: background-color 0.15s ease;
+        }
+
+        .modern-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .modern-table tbody tr:hover {
+            background-color: #fafafa;
+        }
+
+        .modern-table td {
+            padding: 1rem 1.25rem;
+            vertical-align: middle;
+            font-size: 0.885rem;
+        }
+
+        /* Identity Cell */
+        .identity-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            min-width: 210px;
+        }
+
+        .monogram {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .person-name {
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.3;
+        }
+
+        .person-email {
+            display: inline-block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            margin-top: 1px;
+        }
+
+        .person-email:hover {
+            color: var(--accent-indigo);
+        }
+
+        /* Subject Tag */
+        .topic-tag {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #3f3f46;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        /* Message Excerpt */
+        .message-excerpt {
+            color: #52525b;
+            font-size: 0.86rem;
+            line-height: 1.5;
+            max-width: 380px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .message-excerpt:hover {
+            color: var(--text-main);
+        }
+
+        /* Action Controls */
+        .action-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            justify-content: flex-end;
+        }
+
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            height: 32px;
+            padding: 0 0.7rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-hairline);
+            background: var(--bg-surface);
+            color: var(--text-main);
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border-hover);
+            color: var(--text-main);
+        }
+
+        .btn-ghost-danger {
+            color: #dc2626;
+        }
+
+        .btn-ghost-danger:hover {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #b91c1c;
+        }
+
+        /* Empty View */
+        .empty-view {
+            padding: 4.5rem 1.5rem;
+            text-align: center;
+        }
+
+        .empty-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .app-shell {
+                padding: 1.5rem 1rem;
+            }
+            .kbd-hint {
+                display: none;
+            }
+            .message-excerpt {
+                max-width: 220px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+        <div>
+            <div class="eyebrow">
+                <span class="eyebrow-dot"></span>
+                Directory
+            </div>
+            <h1 class="hero-title">All Contacts</h1>
+            <p class="hero-description">
+                Lorem, ipsum dolor sit amet consectetur adipisicing elit. Ad explicabo officia, consectetur incidunt voluptatum ut voluptatem possimus at inventore fugiat pariatur cupiditate! Est quia suscipit animi dolores libero odio eum.
+                Vel sequi maxime consequuntur eaque modi voluptate nemo voluptatibus accusantium laudantium fuga esse, blanditiis, aperiam veritatis magni provident architecto eius quaerat minima dolor velit? Nulla distinctio ea quo porro delectus?
+            </p>
+        </div>
+
+        <div class="stat-pill">
+            <span class="stat-number">{{ all|length }}</span>
+            <span class="stat-label">Total Record{{ all|length|pluralize }}</span>
+        </div>
+    </header>
+
+    <!-- Command Toolbar -->
+    <div class="command-bar">
+        <div class="search-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="quickFilter" class="search-field" placeholder="Search name, email, subject, or message..." aria-label="Search contacts">
+            <span class="kbd-hint">/</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 text-muted" style="font-size: 0.8rem;">
+            <span id="filterStatus">Showing all {{ all|length }} entries</span>
+        </div>
+    </div>
+
+    <!-- Table Container -->
+    <main class="surface-panel">
+        <div class="table-responsive">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Contact</th>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Message</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for Contact in all %}
+                    <tr class="directory-row">
+                        <td>
+                            <div class="identity-cell">
+                                <div class="monogram" aria-hidden="true">
+                                    {{ Contact.name|slice:":1" }}
+                                </div>
+                                <div>
+                                    <div class="person-name">{{ Contact.name }}</div>
+                                    <a href="mailto:{{ Contact.email }}" class="person-email">{{ Contact.email }}</a>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="topic-tag">{{ Contact.subject }}</span>
+                        </td>
+                        <td>
+                            <div class="message-excerpt"
+                                 data-bs-toggle="modal"
+                                 data-bs-target="#messageModal"
+                                 data-name="{{ Contact.name }}"
+                                 data-email="{{ Contact.email }}"
+                                 data-subject="{{ Contact.subject }}"
+                                 data-message="{{ Contact.message }}"
+                                 title="Click to read full message">
+                                {{ Contact.message }}
+                            </div>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <div class="action-group">
+                                <a href="/edit/{{ Contact.id }}" class="btn-ghost" title="Edit {{ Contact.name }}">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                                    </svg>
+                                    Edit
+                                </a>
+                                <a href="/delete/{{ Contact.id }}"
+                                   class="btn-ghost btn-ghost-danger"
+                                   title="Delete {{ Contact.name }}"
+                                   onclick="return confirm('Delete contact {{ Contact.name|escapejs }}? This cannot be undone.');">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
+                                    Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-view">
+                                <div class="empty-badge">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                        <circle cx="9" cy="7" r="4"></circle>
+                                        <line x1="19" y1="8" x2="19" y2="14"></line>
+                                        <line x1="22" y1="11" x2="16" y2="11"></line>
+                                    </svg>
+                                </div>
+                                <h2 class="h6 fw-semibold mb-1">No contacts yet</h2>
+                                <p class="text-muted small mb-0">New contact entries will show up automatically in this directory.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                    <tr id="emptySearchRow" style="display: none;">
+                        <td colspan="4">
+                            <div class="empty-view py-4">
+                                <p class="text-muted small mb-0">No matching contacts found for your query.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<!-- Full Message Reader Modal -->
+<div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="messageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 16px; border: 1px solid var(--border-hairline); box-shadow: 0 20px 40px rgba(0,0,0,0.12);">
+            <div class="modal-header border-bottom-0 pb-1 pt-4 px-4">
+                <div>
+                    <span class="topic-tag mb-2" id="modalSubject"></span>
+                    <h5 class="modal-title fw-bold" id="messageModalLabel" style="letter-spacing: -0.02em;"></h5>
+                    <div class="small text-muted" id="modalEmail"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 py-3">
+                <div class="p-3 rounded-3" style="background: var(--bg-subtle); font-size: 0.92rem; line-height: 1.65; color: var(--text-main); white-space: pre-wrap;" id="modalBody"></div>
+            </div>
+            <div class="modal-footer border-top-0 pt-0 pb-4 px-4">
+                <button type="button" class="btn-ghost" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="{% static 'assets/vendor/bootstrap/js/bootstrap.min.js' %}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const filterInput = document.getElementById('quickFilter');
+        const rows = document.querySelectorAll('.directory-row');
+        const emptySearchRow = document.getElementById('emptySearchRow');
+        const filterStatus = document.getElementById('filterStatus');
+
+        // Keyboard shortcut "/" to focus search
+        document.addEventListener('keydown', function (e) {
+            if (e.key === '/' && document.activeElement !== filterInput && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                filterInput?.focus();
+            }
+        });
+
+        // Live table filtering
+        if (filterInput && rows.length > 0) {
+            filterInput.addEventListener('input', function () {
+                const term = this.value.toLowerCase().trim();
+                let visible = 0;
+
+                rows.forEach(row => {
+                    const match = row.textContent.toLowerCase().includes(term);
+                    row.style.display = match ? '' : 'none';
+                    if (match) visible++;
+                });
+
+                if (emptySearchRow) {
+                    emptySearchRow.style.display = visible === 0 ? '' : 'none';
+                }
+
+                if (filterStatus) {
+                    filterStatus.textContent = term
+                        ? `Showing ${visible} of ${rows.length} entries`
+                        : `Showing all ${rows.length} entries`;
+                }
+            });
+        }
+
+        // Populate Message Reader Modal on click
+        const messageModal = document.getElementById('messageModal');
+        if (messageModal) {
+            messageModal.addEventListener('show.bs.modal', function (event) {
+                const trigger = event.relatedTarget;
+                if (!trigger) return;
+
+                document.getElementById('messageModalLabel').textContent = trigger.getAttribute('data-name');
+                document.getElementById('modalEmail').textContent = trigger.getAttribute('data-email');
+                document.getElementById('modalSubject').textContent = trigger.getAttribute('data-subject');
+                document.getElementById('modalBody').textContent = trigger.getAttribute('data-message');
+            });
+        }
+    });
+</script>
+
+</body>
+</html>
